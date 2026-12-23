@@ -154,7 +154,7 @@ Only history from **before** Nexus started recording is imported, so nothing is 
 Nexus has no servers and no analytics or telemetry. It talks only to:
 
 - **VRChat**, for everything about your account, friends, worlds, groups and avatars, and its status page ([status.vrchat.com](https://status.vrchat.com)) once a minute while Nexus is on screen, to show whether VRChat is having problems;
-- **api.gxthgirls.tech** and **downloads.gxthgirls.tech**, to check for and download updates, with **GitHub** as a fallback. The update check sends only your Nexus version;
+- **GitHub**, to check for and download updates;
 - **[avtrDB](https://avtrdb.com)**, only when you use Avatar discover;
 - the **Discord app on your PC**, only if you turn on Discord status. Discord then shows the world you're in on your profile.
 
@@ -258,9 +258,7 @@ Releases are built and published by GitHub Actions ([`.github/workflows/release.
    git push origin main --tags
    ```
 4. The workflow tests, builds, signs and creates a **draft** release with the installer and `latest.json`. Review it and click **Publish**.
-5. Publishing it runs `.github/workflows/publish.yml`, which sends the installer to Nexus's update server (`https://api.gxthgirls.tech/nexus`). The server checks the signature, stores it under `https://downloads.gxthgirls.tech/nexus/vX.Y.Z/` and points `latest.json` at it; the update toast shows the first bullet of the release notes. It needs no secrets: it signs in with GitHub's OIDC token, which the server accepts only from this repository's publish workflow. Installed copies pick the update up within 30 minutes.
-
-**Built locally instead?** `npm run release -- --notes "One-line summary"` uploads the local build (with `NEXUS_PUBLISH_TOKEN` from `/srv/secrets/nexus-api.env` on the VPS in your environment) and writes `latest.github.json`; attach that to the GitHub release as `latest.json`. Add `--dry-run` to preview.
+5. That's it: installed copies read `latest.json` from the latest GitHub release and pick the update up within 30 minutes.
 
 > ⚠️ Losing the private key means existing installs can no longer verify updates. Back it up somewhere safe.
 

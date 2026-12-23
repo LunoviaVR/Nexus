@@ -1,11 +1,10 @@
 // Nexus landing page: latest release, nav, hero tilt, counters, tour tabs, reveal on scroll.
 (() => {
-  const LATEST = "https://api.gxthgirls.tech/nexus/releases/latest";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.documentElement.classList.add("js");
 
-  /* Latest release: Nexus's own update server first, the GitHub release as the backup.
-     Points every Download at the installer and fills in the version and date; the static links stay if both fail. */
+  /* Latest GitHub release: points every Download at the installer and fills in the version and date;
+     the static links stay if this fails. */
   const applyRelease = ({ version, url, published }) => {
     if (url) {
       document.querySelectorAll("[data-download]").forEach((a) => (a.href = url));
@@ -21,17 +20,13 @@
       document.querySelectorAll("[data-released]").forEach((el) => (el.textContent = label));
     }
   };
-  const fromGitHub = () =>
-    fetch("https://api.github.com/repos/LunoviaVR/Nexus/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((release) => {
-        const asset = (release.assets || []).find((a) => /_x64-setup\.exe$/i.test(a.name));
-        applyRelease({ version: release.tag_name, url: asset && asset.browser_download_url, published: release.published_at });
-      });
-  fetch(LATEST, { cache: "no-cache" })
+  fetch("https://api.github.com/repos/LunoviaVR/Nexus/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then(applyRelease)
-    .catch(() => fromGitHub().catch(() => {}));
+    .then((release) => {
+      const asset = (release.assets || []).find((a) => /_x64-setup\.exe$/i.test(a.name));
+      applyRelease({ version: release.tag_name, url: asset && asset.browser_download_url, published: release.published_at });
+    })
+    .catch(() => {});
 
   /* Nav */
   const nav = document.querySelector(".nav");
