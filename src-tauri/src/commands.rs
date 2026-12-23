@@ -23,6 +23,7 @@ pub enum LoginResult {
     #[serde(rename_all = "camelCase")]
     TwoFactor { methods: Vec<String> },
     LoggedOut { username: Option<String> },
+    Blocked,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -48,9 +49,17 @@ fn thumb(user: &Value) -> Option<String> {
         .find_map(|k| user[*k].as_str().filter(|s| !s.is_empty()).map(String::from))
 }
 
+/// VRChat accounts that can't use Nexus.
+const BLOCKED: &[&str] = &["usr_7184a9dd-5316-41c0-9f2f-2e79775c425e"];
+
+/// Every way of signing in ends here: password, 2FA code, saved session and automatic re-login.
 async fn finish_login(app: &AppHandle, user: Value, creds: Option<PendingLogin>) -> Result<LoginResult> {
     let st = app.state::<AppState>();
     let id = str_of(&user, "id").to_string();
+    if BLOCKED.contains(&id.as_str()) {
+        sign_out(app, Some(id)).await?;
+        return Ok(LoginResult::Blocked);
+    }
     let prev = session::load(&id).unwrap_or_default();
     let mut saved = session::Saved { cookies: st.api.cookies(), username: prev.username, password: prev.password };
     if let Some(c) = creds {
@@ -148,8 +157,13 @@ pub async fn auth_restore(app: AppHandle, user_id: Option<String>) -> Result<Log
 
 #[tauri::command]
 pub async fn auth_logout(app: AppHandle) -> Result<()> {
+    let id = app.state::<AppState>().me_id().ok();
+    sign_out(&app, id).await
+}
+
+async fn sign_out(app: &AppHandle, id: Option<String>) -> Result<()> {
     let st = app.state::<AppState>();
-    if let Ok(id) = st.me_id() {
+    if let Some(id) = id {
         let _ = st.api.put("logout", &json!({})).await;
         // Keep the 2FA trust cookie and username so the next login is painless.
         if let Some(mut saved) = session::load(&id) {
@@ -159,7 +173,7 @@ pub async fn auth_logout(app: AppHandle) -> Result<()> {
         }
     }
     st.db.kv_set("last_account", "")?;
-    sync::end_session(&app);
+    sync::end_session(app);
     Ok(())
 }
 

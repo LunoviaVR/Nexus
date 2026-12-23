@@ -8,6 +8,8 @@ interface AuthState {
   user: CurrentUser | null;
   methods: string[];
   lastUsername?: string | null;
+  blocked: boolean;
+  setBlocked: (blocked: boolean) => void;
   setPhase: (phase: Phase) => void;
   loggedIn: (user: CurrentUser) => void;
   loggedOut: (username?: string | null) => void;
@@ -19,6 +21,8 @@ export const useAuth = create<AuthState>((set) => ({
   phase: "booting",
   user: null,
   methods: [],
+  blocked: false,
+  setBlocked: (blocked) => set({ blocked }),
   setPhase: (phase) => set({ phase }),
   loggedIn: (user) => set({ phase: "ready", user, methods: [] }),
   loggedOut: (username) => set({ phase: "loggedOut", user: null, lastUsername: username }),

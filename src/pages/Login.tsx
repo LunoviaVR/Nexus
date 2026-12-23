@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, KeyRound, Lock, Mail, User, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { applyLogin } from "@/lib/session";
-import { Button, Input, Switch } from "@/components/ui";
+import { Button, Dialog, Input, Switch } from "@/components/ui";
 import { cn } from "@/lib/format";
 import { errorText, ipc } from "@/lib/ipc";
 import { useAuth } from "@/stores/auth";
@@ -16,6 +16,8 @@ const FEATURES = [
 
 export function Login() {
   const phase = useAuth((s) => s.phase);
+  const blocked = useAuth((s) => s.blocked);
+  const setBlocked = useAuth((s) => s.setBlocked);
   return (
     <div className="flex h-full">
       <div className="relative hidden w-[44%] overflow-hidden lg:block">
@@ -43,6 +45,11 @@ export function Login() {
       <div className="flex flex-1 items-center justify-center p-8">
         <div className="w-full max-w-sm">{phase === "twoFactor" ? <TwoFactor /> : <Credentials />}</div>
       </div>
+      <Dialog open={blocked} onClose={() => setBlocked(false)} title="You can't use Nexus" className="w-80">
+        <div role="img" aria-label="Middle finger" className="py-14 text-center text-[120px] leading-none">
+          🖕
+        </div>
+      </Dialog>
     </div>
   );
 }

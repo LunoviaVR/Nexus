@@ -543,7 +543,8 @@ export interface Account {
 export type LoginResult =
   | { kind: "ok"; user: CurrentUser }
   | { kind: "twoFactor"; methods: string[] }
-  | { kind: "loggedOut"; username?: string | null };
+  | { kind: "loggedOut"; username?: string | null }
+  | { kind: "blocked" };
 
 export interface VrcxDetected {
   path?: string | null;
